@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store order report</title>
+<style>
+body{background:#f5f5ee;color:#192f34;font:1rem/1.5 system-ui;margin:clamp(1rem,6vw,5rem) auto;padding:0 1rem;max-width:48rem}
+h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:.2rem 0 1.5rem}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+select{font:inherit;padding:.45rem;background:white;color:inherit;border:1px solid #789;border-radius:.3rem}
+output{font:bold 2rem system-ui;color:#006654}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:2rem 0}
+th,td{text-align:left;padding:.8rem .25rem;border-bottom:1px solid #bdcbc6}th:last-child,td:last-child{text-align:right}
+small{letter-spacing:.13em;color:#3b625e}p{max-width:55ch}
+</style>
+<main><small>OPERATIONS / SAMPLE DATA</small><h1>Store orders</h1>
+<header><label>Store <select id="shop"><option>All</option><option>Market</option><option>River</option></select></label>
+<div>Paid total &nbsp; <output id="total" for="shop"></output></div></header>
+<table><thead><tr><th>Order</th><th>Store</th><th>Status</th><th>Value</th></tr></thead><tbody></tbody></table>
+<p>Each order appears once at its latest revision. Open and refunded orders are excluded from the paid total.</p></main>
+<script type="module">
+import {summarize, events} from './report.mjs';
+const money = new Intl.NumberFormat('en-IE', {style:'currency', currency:'EUR'});
+const shop = document.querySelector('#shop');
+function draw() {
+  const {rows, total} = summarize(events, shop.value);
+  document.querySelector('output').value = money.format(total / 100);
+  const body = document.querySelector('tbody');
+  body.replaceChildren();
+  for (const item of rows) {
+    const row = body.insertRow();
+    for (const value of [item.id, item.shop, item.status, money.format(item.cents / 100)]) {
+      row.insertCell().textContent = value;
+    }
+  }
+}
+shop.addEventListener('change', draw);
+draw();
+</script></html>
